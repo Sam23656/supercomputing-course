@@ -1,0 +1,139 @@
+\documentclass[aspectratio=43,11pt]{beamer}
+\input{../common/fonts.tex}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\definecolor{lectureblue}{HTML}{184E78}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{frametitle}{\vskip.5em\insertframetitle\par\vskip.25em{\color{lectureblue}\hrule height .6pt}}
+\setbeamercolor{frametitle}{fg=lectureblue}
+\setbeamercolor{structure}{fg=lectureblue}
+\tikzset{link/.style={draw=lectureblue!70,semithick},
+  host/.style={draw=lectureblue,fill=lectureblue!12,rounded corners=1pt,minimum size=4mm,inner sep=0pt},
+  switch/.style={circle,draw=lectureblue,fill=lectureblue!18,inner sep=0pt,minimum size=4mm}}
+\begin{document}
+% source-file: 01_Лекции_СПбГУ/hpc-lec04.pdf
+% source-url: https://github.com/romanychev-l/supercomputing-course/blob/main/01_Лекции_СПбГУ/hpc-lec04.pdf
+% source-page: 1
+\begin{frame}{Варианты архитектуры кластерных решений}
+Топология описывает, как связаны узлы кластера. Она влияет на возможные маршруты и стоимость обменов.
+\begin{itemize}
+  \item толстое дерево;
+  \item плоская решётка;
+  \item гиперкуб;
+  \item кольцо;
+  \item шина.
+\end{itemize}
+\note{Производительность зависит также от пропускной способности, задержек, маршрутизации и конкуренции за связи.}
+\end{frame}
+
+% source-page: 2
+\begin{frame}{Шина}
+\centering
+\begin{tikzpicture}[x=1.35cm]
+  \draw[link,very thick] (-.45,0) -- (5.45,0);
+  \foreach \i in {0,...,5} {
+    \draw[link] (\i,0) -- (\i,.8);
+    \node[host,minimum width=8mm] at (\i,.8) {};
+  }
+  \node[below] at (2.5,0) {Общий канал};
+\end{tikzpicture}
+
+\medskip
+Все шесть узлов используют одну шину. Одновременные запросы конкурируют за её пропускную способность.
+\end{frame}
+
+% source-page: 3
+\begin{frame}{Толстое дерево (fat tree)}
+\centering
+\begin{tikzpicture}[x=.52cm,y=.65cm]
+  \foreach \a in {2,6,10,14}
+    \foreach \b in {1,3,5,7,9,11,13,15}
+      \draw[link,opacity=.45] (\a,2) -- (\b,1);
+  \foreach \g in {0,4,8,12} {
+    \foreach \a in {1,3}
+      \foreach \b in {.5,1.5,2.5,3.5}
+        \draw[link] ({\g+\a},1) -- ({\g+\b},0);
+    \foreach \b in {.5,1.5,2.5,3.5}
+      \node[host,minimum size=2mm] at ({\g+\b},0) {};
+  }
+  \foreach \a in {2,6,10,14} \node[switch] at (\a,2) {};
+  \foreach \a in {1,3,5,7,9,11,13,15} \node[switch] at (\a,1) {};
+\end{tikzpicture}
+\par\scriptsize (а) Фронтальный разрез
+\smallskip
+
+\begin{tikzpicture}[scale=.54]
+  \foreach \x in {-2,2} \foreach \y in {-1,1} {
+    \draw[link,double] (0,0) -| (\x,\y);
+    \node[host,minimum size=3mm] at (\x,\y) {};
+  }
+  \node[switch] at (0,0) {};
+  \node[right,font=\scriptsize,align=left] at (2.4,0) {(б) Горизонтальный разрез\\(условная схема)};
+\end{tikzpicture}
+\par\small Несколько восходящих путей дают больше полосы между группами узлов.
+\note{Название топологии само по себе не исключает переподписки каналов.}
+\end{frame}
+
+% source-page: 4
+\begin{frame}{Плоская решётка}
+\centering
+\begin{tikzpicture}[scale=.79]
+  \draw[link] (0,0) grid (3,3);
+  \foreach \x in {0,...,3} \foreach \y in {0,...,3}
+    \node[host,minimum size=5mm] at (\x,\y) {};
+  \draw[link,-{Stealth}] (4.9,3) node[right,font=\small]{компьютер / процессор} -- (3.18,3);
+  \draw[link,-{Stealth}] (-1.25,2.5) node[left,font=\small]{связи} -- (0,2.5);
+\end{tikzpicture}
+\par\small Топология связи, сетка $4\times4$.
+\par Между противоположными углами — шесть переходов по кратчайшему пути.
+\end{frame}
+
+% source-page: 5
+\begin{frame}{Тор}
+\centering
+\begin{tikzpicture}[x=.7cm,y=.56cm]
+  \draw[link,fill=lectureblue!10] (0,0) ellipse (2 and .88);
+  \draw[link,fill=white] (0,.14) ellipse (.85 and .27);
+  \draw[link] (-.85,.14) to[bend right=14] (.85,.14);
+\end{tikzpicture}
+\par\smallskip
+\begin{tikzpicture}[scale=.63]
+  \draw[link] (0,0)--(3,0);
+  \draw[link,dashed] (0,0) to[out=110,in=70,looseness=.66] (3,0);
+  \foreach \x in {0,...,3} \node[switch] at (\x,0) {};
+  \node[below,font=\small] at (1.5,-.15) {1D, 4 узла};
+
+  \begin{scope}[xshift=4.9cm,yshift=-1cm]
+    \draw[link] (0,0) grid (3,3);
+    \foreach \i in {0,...,3} {
+      \draw[link,dashed] (0,\i) to[out=155,in=25,looseness=.45] (3,\i);
+      \draw[link,dashed] (\i,0) to[out=-110,in=100,looseness=.42] (\i,3);
+      \foreach \j in {0,...,3} \node[switch,minimum size=2.7mm] at (\i,\j) {};
+    }
+    \node[below,font=\small] at (1.5,-.65) {2D, $4\times4$};
+  \end{scope}
+
+  \begin{scope}[xshift=10cm,yshift=-1cm]
+    \foreach \z in {0,...,2} {
+      \begin{scope}[shift={({.5*\z},{.55*\z})}]
+        \draw[link] (0,0) grid (2,2);
+        \foreach \i in {0,...,2} {
+          \draw[link,dashed] (0,\i) to[out=135,in=45,looseness=.4] (2,\i);
+          \draw[link,dashed] (\i,0) to[out=-120,in=110,looseness=.4] (\i,2);
+        }
+      \end{scope}
+    }
+    \foreach \x in {0,...,2} \foreach \y in {0,...,2} {
+      \draw[link] (\x,\y) -- ({\x+1},{\y+1.1});
+      \draw[link,dashed] (\x,\y) to[bend right=35] ({\x+1},{\y+1.1});
+      \foreach \z in {0,...,2}
+        \node[switch,minimum size=2.4mm] at ({\x+.5*\z},{\y+.55*\z}) {};
+    }
+    \node[below,font=\small] at (1.5,-.65) {3D, $3\times3\times3$};
+  \end{scope}
+\end{tikzpicture}
+\par\medskip Пунктир соединяет противоположные края по каждой координате.
+\par\small В двумерном торе $4\times4$ достаточно четырёх переходов между любыми двумя узлами.
+\end{frame}
+
+\end{document}
