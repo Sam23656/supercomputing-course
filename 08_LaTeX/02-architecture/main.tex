@@ -1,0 +1,65 @@
+\documentclass[aspectratio=43,11pt]{beamer}
+\input{../common/fonts.tex}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\definecolor{lectureblue}{HTML}{184E78}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{frametitle}{\vskip.5em\insertframetitle\par\vskip.25em{\color{lectureblue}\hrule height .6pt}}
+\setbeamercolor{frametitle}{fg=lectureblue}
+\setbeamercolor{structure}{fg=lectureblue}
+\tikzset{link/.style={draw=lectureblue!70,semithick},
+  host/.style={draw=lectureblue,fill=lectureblue!12,rounded corners=1pt,minimum size=4mm,inner sep=0pt},
+  switch/.style={circle,draw=lectureblue,fill=lectureblue!18,inner sep=0pt,minimum size=4mm}}
+\begin{document}
+% source-file: 01_Лекции_СПбГУ/hpc-lec03.pdf
+% source-url: https://github.com/romanychev-l/supercomputing-course/blob/main/01_Лекции_СПбГУ/hpc-lec03.pdf
+% source-page: 1
+\begin{frame}{}
+\centering
+{\LARGE Введение в суперкомпьютерные вычисления\par}
+\medskip
+{\large Параллельные и распределённые вычисления\par}
+\vspace{2em}
+Владимир Владиславович Корхов, СПбГУ\par
+Доцент кафедры КММС
+\end{frame}
+
+% source-page: 2
+\begin{frame}{Базовые концепции}
+\raggedright
+{\LARGE Параллельные и распределённые вычисления\par}
+\note{Сравним одновременное исполнение, многозадачность и вычисления на нескольких узлах.}
+\end{frame}
+
+% source-page: 3
+\begin{frame}{Что это и зачем?}
+Миссия параллельных и распределённых вычислений
+\begin{center}
+\large Организовать эффективное взаимодействие нескольких вычислительных устройств, решающих общую задачу.
+\end{center}
+\note{При суммировании миллиарда чисел на четырёх ядрах каждому можно отдать по 250 миллионов элементов, затем сложить четыре частичные суммы.}
+\end{frame}
+
+% source-page: 4
+\begin{frame}{Параллельные вычисления}
+Несколько вычислительных операций могут выполняться одновременно.
+\begin{itemize}
+  \item Операции направлены на решение общей задачи.
+  \item В многозадачном режиме на последовательной машине процессор по очереди продвигает несколько программ.
+\end{itemize}
+\note{Сопоставьте физическую одновременность и чередование на одном исполнителе.}
+\end{frame}
+
+% source-page: 5
+\begin{frame}{Параллельные и распределённые вычисления}
+\begin{block}{Вычисления в тесно связанном кластере}
+Узлы обычно находятся в одном машинном зале и связаны выделенной сетью с известными характеристиками.
+\end{block}
+\begin{block}{Географически распределённые вычисления}
+Узлы могут подключаться и отключаться. Задержки и доступная полоса сети меняются.
+\end{block}
+\small Это два характерных сценария. Распределённые вычисления тоже могут быть параллельными.
+\note{Пример второй модели — добровольные вычисления Folding@home.}
+\end{frame}
+
+\end{document}
