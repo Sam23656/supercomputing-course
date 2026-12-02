@@ -1,0 +1,103 @@
+\documentclass[aspectratio=43,11pt]{beamer}
+\input{../common/fonts.tex}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\definecolor{lectureblue}{HTML}{184E78}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{frametitle}{\vskip.5em\insertframetitle\par\vskip.25em{\color{lectureblue}\hrule height .6pt}}
+\setbeamercolor{frametitle}{fg=lectureblue}
+\setbeamercolor{structure}{fg=lectureblue}
+\tikzset{link/.style={draw=lectureblue!70,semithick},
+  host/.style={draw=lectureblue,fill=lectureblue!12,rounded corners=1pt,minimum size=4mm,inner sep=0pt},
+  switch/.style={circle,draw=lectureblue,fill=lectureblue!18,inner sep=0pt,minimum size=4mm}}
+\begin{document}
+% source-file: 01_Лекции_СПбГУ/hpc-lec05-openmp.pdf
+% source-url: https://github.com/romanychev-l/supercomputing-course/blob/main/01_Лекции_СПбГУ/hpc-lec05-openmp.pdf
+% source-page: 1
+\begin{frame}{}
+\raggedright
+{\Large Параллельное программирование\par
+с использованием \textcolor{lectureblue}{OpenMP}\par}
+\note{Переходим к распределению вычислений между потоками одного процесса.}
+\end{frame}
+
+% source-page: 2
+\begin{frame}{Содержание}
+\begin{itemize}
+  \item Обзор технологии OpenMP
+  \item Директивы OpenMP
+    \begin{itemize}
+      \item Формат, область действия и типы
+      \item Определение параллельной области
+      \item Управление областью видимости данных
+      \item Распределение вычислений между потоками
+      \item Редукция и синхронизация
+      \item Совместимость директив и их параметров
+    \end{itemize}
+  \item Библиотечные функции
+  \item Переменные окружения
+\end{itemize}
+\end{frame}
+
+% source-page: 3
+\begin{frame}{Общая память}
+OpenMP задуман для программирования систем с общей памятью, в том числе SMP и ccNUMA.
+\medskip
+\begin{columns}[c,onlytextwidth]
+\column{.56\textwidth}
+\centering
+\begin{tikzpicture}[font=\scriptsize]
+  \foreach \x in {0,2.4} {
+    \draw[densely dotted] (\x,0) rectangle ++(2,2.1);
+    \node at ({\x+1},1.88) {Процессор};
+    \node[host,minimum width=8mm] at ({\x+.53},1.35) {Ядро};
+    \node[host,minimum width=8mm] at ({\x+1.47},1.35) {Ядро};
+    \node[host,fill=green!13,minimum width=12mm] at ({\x+1},.44) {Кэш};
+    \foreach \a in {.53,1.47}
+      \draw[link,{Stealth}-{Stealth}] ({\x+\a},1.12) -- ({\x+1},.68);
+    \draw[link,{Stealth}-{Stealth}] ({\x+1},.22) -- ({\x+1},-.52);
+  }
+  \node[host,fill=lectureblue!22,minimum width=44mm] at (2.2,-.74) {Оперативная память};
+\end{tikzpicture}
+\column{.40\textwidth}
+\small
+PRAM (parallel random-access machine) — идеализированная модель параллельной машины с произвольным доступом к памяти.
+
+\medskip
+У реальной системы есть кэши, предел пропускной способности и, в случае NUMA, различная стоимость доступа.
+\end{columns}
+\end{frame}
+
+% source-page: 4
+\begin{frame}{Развитие стандарта OpenMP}
+\centering
+\begin{tabular}{ccl}
+\hline
+Год & Версия & Языки \\
+\hline
+1997 & 1.0 & Fortran \\
+1998 & 1.0 & C/C++ \\
+2000 & 2.0 & Fortran \\
+2002 & 2.0 & C/C++ \\
+2005 & 2.5 & C/C++, Fortran \\
+2008 & 3.0 & C/C++, Fortran \\
+\hline
+\end{tabular}
+
+\medskip
+\small Исторический срез до 2008 года. Спецификацию разрабатывает OpenMP Architecture Review Board, в который вошли представители разработчиков SMP-систем и программного обеспечения.
+\note{Для конкретной программы отдельно проверяйте поддержку нужных возможностей компилятором.}
+\end{frame}
+
+% source-page: 5
+\begin{frame}{Обмен через общую память}
+Потоки взаимодействуют через общие объекты в памяти. Для доступа к такому объекту им не требуется явно передавать сообщения.
+\begin{itemize}
+  \item Все потоки могут читать один входной массив.
+  \item Независимые потоки могут записывать в разные элементы результата.
+  \item Обновление общего счётчика требует согласованного доступа.
+\end{itemize}
+\note{Когерентность кэшей, пропускная способность памяти и NUMA-трафик влияют на стоимость взаимодействия.}
+\end{frame}
+
+\end{document}
